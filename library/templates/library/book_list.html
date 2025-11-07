@@ -1,0 +1,43 @@
+{% extends 'library/base.html' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <h2>Book Collection</h2>
+    </div>
+    <div class="col-md-4">
+        <form method="GET" class="d-flex">
+            {{ search_form.query }}
+            <button class="btn btn-outline-primary ms-2" type="submit">Search</button>
+        </form>
+    </div>
+</div>
+
+<div class="row mt-4">
+    {% for book in books %}
+    <div class="col-md-4 mb-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">{{ book.title }}</h5>
+                <p class="card-text">
+                    <strong>Authors:</strong> 
+                    {% for author in book.authors.all %}
+                        {{ author.name }}{% if not forloop.last %}, {% endif %}
+                    {% endfor %}
+                </p>
+                <p class="card-text"><strong>Category:</strong> {{ book.category.name }}</p>
+                <p class="card-text"><strong>Available:</strong> {{ book.available_copies }}/{{ book.total_copies }}</p>
+                <a href="{% url 'book_detail' book.pk %}" class="btn btn-primary">View Details</a>
+                {% if book.is_available and user.is_authenticated %}
+                    <a href="{% url 'borrow_book' book.id %}" class="btn btn-success btn-sm">Borrow</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <p>No books found.</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
